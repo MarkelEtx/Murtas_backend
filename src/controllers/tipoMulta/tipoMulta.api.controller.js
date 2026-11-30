@@ -1,4 +1,6 @@
-import tipoMultaRepository from "../../repositories/tipoMulta.repository.js"
+import tipoMultaRepository from "../../repositories/tipoMulta.repository.js";
+import historialRepository from "../../repositories/historial.repository.js";
+
 
 // LISTAR TIPOS DE MULTAS
 const listarTiposMultas = async (req, res) => {
@@ -97,6 +99,19 @@ const crearTipoMulta = async (req, res) => {
             importeBase: Number(importeBase)
         });
 
+        // DATOS DEL USUARIO QUE REALIZA LA ACCIÓN
+        const usuario = req.jugador;
+
+        // REGISTRAR HISTORIAL
+        await historialRepository.registrarHistorial({
+            accion: "TIPO MULTA CREADO",
+            usuario: `${usuario.nombre} (Admin)`,
+            usuarioAfectado: `${usuario.nombre} (Admin)`,
+            entidad: "TIPO_MULTA",
+            idEntidad: tipoMulta.id,
+            resumen: `${usuario.nombre} (Admin) ha creado el tipo de multa ${tipoMulta.nombre} con un importe base de ${tipoMulta.importeBase} €.`
+        });
+
         return res.status(201).json({
             ok: true,
             mensaje: "Tipo de multa creado correctamente",
@@ -145,6 +160,19 @@ const modificarTipoMulta = async (req, res) => {
                 mensaje: "Tipo de multa no encontrado"
             });
         }
+
+        // DATOS DEL USUARIO QUE REALIZA LA ACCIÓN
+        const usuario = req.jugador;
+
+        // REGISTRAR HISTORIAL
+        await historialRepository.registrarHistorial({
+            accion: "TIPO MULTA MODIFICADO",
+            usuario: `${usuario.nombre} (Admin)`,
+            usuarioAfectado: `${usuario.nombre} (Admin)`,
+            entidad: "TIPO_MULTA",
+            idEntidad: tipoMulta.id,
+            resumen: `${usuario.nombre} (Admin) ha modificado el tipo de multa ${tipoMulta.nombre}.`
+        });
 
         return res.status(200).json({
             ok: true,
@@ -195,6 +223,19 @@ const anularTipoMulta = async (req, res) => {
 
         // ANULAR TIPO DE MULTA
         const tipoMultaAnulado = await tipoMultaRepository.anularTipoMulta(id);
+
+        // DATOS DEL USUARIO QUE REALIZA LA ACCIÓN
+        const usuario = req.jugador;
+
+        // REGISTRAR HISTORIAL
+        await historialRepository.registrarHistorial({
+            accion: "TIPO MULTA ANULADO",
+            usuario: `${usuario.nombre} (Admin)`,
+            usuarioAfectado: `${usuario.nombre} (Admin)`,
+            entidad: "TIPO_MULTA",
+            idEntidad: tipoMulta.id,
+            resumen: `${usuario.nombre} (Admin) ha anulado el tipo de multa ${tipoMulta.nombre}.`
+        });
 
         return res.status(200).json({
             ok: true,
