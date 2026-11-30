@@ -1,4 +1,5 @@
 import jugadorRepository from "../../repositories/jugador.repository.js";
+import historialRepository from "../../repositories/historial.repository.js";
 
 
 
@@ -82,6 +83,20 @@ const crearJugador = async (req, res) => {
             fechaAlta
         });
 
+        // OBTENER USUARIO QUE REALIZA LA ACCIÓN
+        const administrador = req.jugador;
+        const rolUsuario = administrador.capitan ? "Admin" : "Jugador";
+
+        // REGISTRAR HISTORIAL
+        await historialRepository.registrarHistorial({
+            accion: "JUGADOR CREADO",
+            usuario: `${administrador.nombre} (${rolUsuario})`,
+            usuarioAfectado: jugador.nombre,
+            entidad: "JUGADOR",
+            idEntidad: jugador.id,
+            resumen: `${administrador.nombre} (${rolUsuario}) ha creado al jugador ${jugador.nombre}.`
+        });
+
         return res.status(201).json({
             ok: true,
             message: "Jugador creado correctamente",
@@ -146,6 +161,21 @@ const cambiarEstadoJugador = async (req, res) => {
             });
         }
 
+        // OBTENER USUARIO QUE REALIZA LA ACCIÓN
+        const usuario = req.jugador;
+        const rolUsuario = usuario.capitan ? "Admin" : "Jugador";
+
+        // REGISTRAR HISTORIAL
+        await historialRepository.registrarHistorial({
+            accion: activo ? "JUGADOR ACTIVADO" : "JUGADOR DESACTIVADO",
+            usuario: `${usuario.nombre} (${rolUsuario})`,
+            usuarioAfectado: jugador.nombre,
+            entidad: "JUGADOR",
+            idEntidad: jugador.id,
+            resumen: `${usuario.nombre} (${rolUsuario}) ha ${activo ? "activado" : "desactivado"} al jugador ${jugador.nombre}.`
+        });
+
+
         return res.status(200).json({
             ok: true,
             mensaje: activo
@@ -179,7 +209,7 @@ const modificarJugador = async (req, res) => {
             id,
             req.body
         );
-        
+
         if (!jugador) {
             return res.status(404).json({
                 ok: false,

@@ -10,9 +10,9 @@ import isAdmin from "../../middlewares/isAdmin.middleware.js";
 
 const router = Router();
 
-router.use("/jugadores", isAuthenticated, jugadorRouter);
-router.use("/multas", isAuthenticated, isJugador, multaRouter);
-router.use("/tiposMultas", isAuthenticated, isJugador, isAdmin, tipoMultaRouter);
+router.use("/jugadores", isAuthenticated, jugadorRouter); //historial crear jugador, cambiar estado
+router.use("/multas", isAuthenticated, isJugador, multaRouter);//historial crear anular pagar  modificar
+router.use("/tiposMultas", isAuthenticated, isJugador, isAdmin, tipoMultaRouter); //historial crear anular  modificar
 router.use("/historial", isAuthenticated, isJugador, isAdmin, historialRouter);
 router.use("/auth", authRouter); //historial login, crear
 

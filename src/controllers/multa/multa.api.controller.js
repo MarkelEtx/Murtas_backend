@@ -1,5 +1,8 @@
 import multaRepository from "../../repositories/multa.repository.js"
-import historialRepository from "../../repositories/historial.repository.js"
+import historialRepository from "../../repositories/historial.repository.js";
+import jugadorRepository from "../../repositories/jugador.repository.js";
+
+
 
 // LISTAR MULTAS
 const listarMultas = async (req, res) => {
@@ -106,6 +109,23 @@ const crearMulta = async (req, res) => {
             observacion
         });
 
+        // OBTENER USUARIO QUE REALIZA LA ACCIÓN
+        const usuario = req.jugador;
+        const rolUsuario = usuario.capitan ? "Admin" : "Jugador";
+
+        // BUSCAR JUGADOR MULTADO
+        const jugador = await jugadorRepository.buscarJugadorPorId(idJugador);
+
+        // REGISTRAR HISTORIAL
+        await historialRepository.registrarHistorial({
+            accion: "MULTA CREADA",
+            usuario: `${usuario.nombre} (${rolUsuario})`,
+            usuarioAfectado: jugador.nombre,
+            entidad: "MULTAS_JUGADOR",
+            idEntidad: multa.id,
+            resumen: `${usuario.nombre} (${rolUsuario}) ha asignado una multa de ${importe} € al jugador ${jugador.nombre}.`
+        });
+
         if (!multa) {
             return res.status(404).json({
                 ok: false,
@@ -163,6 +183,24 @@ const modificarMulta = async (req, res) => {
             });
         }
 
+        // OBTENER USUARIO QUE REALIZA LA ACCIÓN
+        const usuario = req.jugador;
+        const rolUsuario = usuario.capitan ? "Admin" : "Jugador";
+
+        // BUSCAR JUGADOR MULTADO
+
+        const jugador = await jugadorRepository.buscarJugadorPorId(multa.idJugador);
+
+        // REGISTRAR HISTORIAL
+        await historialRepository.registrarHistorial({
+            accion: "MULTA MODIFICADA",
+            usuario: `${usuario.nombre} (${rolUsuario})`,
+            usuarioAfectado: jugador.nombre,
+            entidad: "MULTAS_JUGADOR",
+            idEntidad: multa.id,
+            resumen: `${usuario.nombre} (${rolUsuario}) ha modificado la multa del jugador ${jugador.nombre}.`
+        });
+
         return res.status(200).json({
             ok: true,
             mensaje: "Multa modificada correctamente",
@@ -209,14 +247,14 @@ const pagarMulta = async (req, res) => {
         }
         // OBTENER NOMBRE DEL JUGADOR
         const nombreJugador = multa.jugador.nombre;
-        
+
         // DATOS DEL USUARIO QUE REALIZA LA ACCIÓN
         const nombreUsuario = req.jugador.nombre;
         const rolUsuario = req.jugador.capitan ? "Admin" : "Jugador";
         // REGISTRAR HISTORIAL
         await historialRepository.registrarHistorial({
             accion: "MODIFICAR",
-             usuario: `${nombreUsuario} (${rolUsuario})`,
+            usuario: `${nombreUsuario} (${rolUsuario})`,
             usuarioAfectado: nombreJugador,
             entidad: "MULTAS_JUGADOR",
             idEntidad: multa.id,
@@ -275,6 +313,24 @@ const anularMulta = async (req, res) => {
         }
 
         const multaAnulada = await multaRepository.anularMulta(id);
+
+        // OBTENER USUARIO QUE REALIZA LA ACCIÓN
+        const usuario = req.jugador;
+        const rolUsuario = usuario.capitan ? "Admin" : "Jugador";
+
+        // BUSCAR JUGADOR MULTADO
+        const jugador = await jugadorRepository.buscarJugadorPorId(multa.idJugador);
+
+        // REGISTRAR HISTORIAL
+        await historialRepository.registrarHistorial({
+            accion: "MULTA ANULADA",
+            usuario: `${usuario.nombre} (${rolUsuario})`,
+            usuarioAfectado: jugador.nombre,
+            entidad: "MULTAS_JUGADOR",
+            idEntidad: multa.id,
+            resumen: `${usuario.nombre} (${rolUsuario}) ha anulado la multa del jugador ${jugador.nombre}.`
+        });
+
 
         return res.status(200).json({
             ok: true,

@@ -8,7 +8,7 @@ const registrarHistorial = async (datos) => {
         usuario: datos.usuario,
         usuarioAfectado: datos.usuarioAfectado,
         entidad: datos.entidad,
-        id_entidad: datos.id_entidad,
+        id_entidad: datos.idEntidad,
         resumen: datos.resumen
     });
 };
