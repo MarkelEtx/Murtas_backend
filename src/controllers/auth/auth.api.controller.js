@@ -55,6 +55,24 @@ const register = async (req, res) => {
             contrasena
         });
 
+        // OBTENER ADMINISTRADOR QUE REALIZA LA ACCIÓN
+        const administrador = req.jugador;
+
+        // BUSCAR JUGADOR ASOCIADO A LA PERSONA CREADA
+        const jugador = await jugadorRepository.buscarPorIdPersona(persona.id);
+
+        const nombreAfectado = jugador ? jugador.nombre : persona.nombre;
+
+        // REGISTRAR HISTORIAL
+        await historialRepository.registrarHistorial({
+            accion: "USUARIO CREADO",
+            usuario: `${administrador.nombre} (Admin)`,
+            usuarioAfectado: nombreAfectado,
+            entidad: "PERSONA",
+            idEntidad: persona.id,
+            resumen: `${administrador.nombre} (Admin) ha creado al usuario ${nombreAfectado}.`
+        });
+
         return res.status(201).json({
             ok: true,
             message: "Persona registrada correctamente",

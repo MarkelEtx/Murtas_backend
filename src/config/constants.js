@@ -7,4 +7,5 @@ export const ACCIONES_HISTORIAL = Object.freeze([
   "ACTIVAR",
   "PAGAR",
   "ELIMINAR",
+  "USUARIO CREADO"
 ]);

@@ -13,7 +13,7 @@ router.get("/", jugadorApiController.listarJugadores);
 router.get("/:id", jugadorApiController.buscarJugadorPorId);
 
 // PATCH: Asociar jugador a la persona autenticada
-router.patch("/asociar/:id", jugadorApiController.asociarPersona);
+router.patch("/asociar", jugadorApiController.asociarPersona);
 
 // POST: Crear jugador
 router.post("/", isJugador, isAdmin, jugadorApiController.crearJugador);

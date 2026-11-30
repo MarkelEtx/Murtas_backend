@@ -1,4 +1,5 @@
-import jugadorRepository from "../../repositories/jugador.repository.js"
+import jugadorRepository from "../../repositories/jugador.repository.js";
+
 
 
 // LISTAR JUGADORES
@@ -203,17 +204,47 @@ const modificarJugador = async (req, res) => {
 };
 
 // ASOCIAR JUGADOR A PERSONA
-const asociarPersona = async (idJugador, idPersona) => {
-    return await jugadorRepository.update(
-        {
-            idPersona: idPersona
-        },
-        {
-            where: {
-                id: idJugador
-            }
+const asociarPersona = async (req, res) => {
+    try {
+        const { idJugador, idPersona } = req.body;
+
+        if (
+            !Number.isInteger(Number(idJugador)) ||
+            Number(idJugador) <= 0 ||
+            !Number.isInteger(Number(idPersona)) ||
+            Number(idPersona) <= 0
+        ) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: "ID de jugador o persona no válido"
+            });
         }
-    );
+
+        const resultado = await jugadorRepository.asociarPersona(
+            idJugador,
+            idPersona
+        );
+
+        if (resultado[0] === 0) {
+            return res.status(404).json({
+                ok: false,
+                mensaje: "Jugador no encontrado"
+            });
+        }
+
+        return res.status(200).json({
+            ok: true,
+            mensaje: "Persona asociada al jugador correctamente"
+        });
+
+    } catch (error) {
+        console.error("Error al asociar persona al jugador:", error);
+
+        return res.status(500).json({
+            ok: false,
+            mensaje: "Error al asociar la persona al jugador"
+        });
+    }
 };
 
 export default {

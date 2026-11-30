@@ -72,12 +72,27 @@ const buscarPorIdPersona = async (idPersona) => {
     });
 };
 
+// ASOCIAR JUGADOR A PERSONA
+const asociarPersona = async (idJugador, idPersona) => {
+    return await Jugador.update(
+        {
+            idPersona: idPersona
+        },
+        {
+            where: {
+                id: idJugador
+            }
+        }
+    );
+};
+
 export default {
     listarJugadores,
     buscarJugadorPorId,
     crearJugador,
     cambiarEstadoJugador,
     modificarJugador,
-    buscarPorIdPersona
+    buscarPorIdPersona,
+    asociarPersona
 
 }
