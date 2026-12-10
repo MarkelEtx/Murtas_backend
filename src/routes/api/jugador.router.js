@@ -9,6 +9,9 @@ const router = Router();
 // GET: Listar jugadores
 router.get("/", jugadorApiController.listarJugadores);
 
+//GET: Jugadores Disponibles
+router.get("/disponibles", jugadorApiController.obtenerJugadoresDisponibles);
+
 // GET: Consultar jugador
 router.get("/:id", jugadorApiController.buscarJugadorPorId);
 
@@ -23,6 +26,7 @@ router.put("/:id", isJugador, isAdmin, jugadorApiController.modificarJugador);
 
 // PATCH: Activar / desactivar jugador
 router.patch("/:id/estado", isJugador, isAdmin, jugadorApiController.cambiarEstadoJugador);
+
 
 
 export default router;

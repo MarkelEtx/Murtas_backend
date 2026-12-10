@@ -80,10 +80,27 @@ const asociarPersona = async (idJugador, idPersona) => {
         },
         {
             where: {
-                id: idJugador
+                id: idJugador,
+                idPersona: null
             }
         }
     );
+};
+
+// OBTENER JUGADORES DISPONIBLES
+const obtenerJugadoresDisponibles = async () => {
+    return await Jugador.findAll({
+        where: {
+            idPersona: null
+        },
+        attributes: [
+            "id",
+            "nombre",
+            "dorsal",
+            "posicion"
+        ],
+        order: [["nombre", "ASC"]]
+    });
 };
 
 export default {
@@ -93,6 +110,7 @@ export default {
     cambiarEstadoJugador,
     modificarJugador,
     buscarPorIdPersona,
-    asociarPersona
+    asociarPersona,
+    obtenerJugadoresDisponibles
 
 }

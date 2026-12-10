@@ -236,7 +236,8 @@ const modificarJugador = async (req, res) => {
 // ASOCIAR JUGADOR A PERSONA
 const asociarPersona = async (req, res) => {
     try {
-        const { idJugador, idPersona } = req.body;
+        const { idJugador } = req.body;
+        const idPersona = req.user.id;
 
         if (
             !Number.isInteger(Number(idJugador)) ||
@@ -256,9 +257,9 @@ const asociarPersona = async (req, res) => {
         );
 
         if (resultado[0] === 0) {
-            return res.status(404).json({
+            return res.status(409).json({
                 ok: false,
-                mensaje: "Jugador no encontrado"
+                mensaje: "El jugador no está disponible para asociarse"
             });
         }
 
@@ -277,11 +278,32 @@ const asociarPersona = async (req, res) => {
     }
 };
 
+// OBTENER JUGADORES DISPONIBLES
+const obtenerJugadoresDisponibles = async (req, res) => {
+    try {
+        const jugadores = await jugadorRepository.obtenerJugadoresDisponibles();
+
+        return res.status(200).json({
+            ok: true,
+            data: jugadores
+        });
+
+    } catch (error) {
+        console.error("Error al obtener jugadores disponibles:", error);
+
+        return res.status(500).json({
+            ok: false,
+            mensaje: "Error al obtener los jugadores disponibles"
+        });
+    }
+};
+
 export default {
     listarJugadores,
     buscarJugadorPorId,
     crearJugador,
     cambiarEstadoJugador,
     modificarJugador,
-    asociarPersona
+    asociarPersona,
+    obtenerJugadoresDisponibles
 }
