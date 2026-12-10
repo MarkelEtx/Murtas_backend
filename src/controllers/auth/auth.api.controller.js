@@ -204,9 +204,21 @@ const me = async (req, res) => {
             });
         }
 
+        const jugador = await jugadorRepository.buscarPorIdPersona(req.user.id);
+
         return res.status(200).json({
             ok: true,
-            data: persona
+            data: {
+                id: persona.id,
+                nombre: persona.nombre,
+                email: persona.email,
+                jugador: jugador ? {
+                    id: jugador.id,
+                    nombre: jugador.nombre,
+                    dorsal: jugador.dorsal,
+                    posicion: jugador.posicion
+                } : null
+            }
         });
 
     } catch (error) {
