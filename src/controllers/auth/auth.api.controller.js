@@ -158,7 +158,13 @@ const login = async (req, res) => {
                 user: {
                     id: persona.id,
                     nombre: persona.nombre,
-                    email: persona.email
+                    email: persona.email,
+                    jugador: jugador ? {
+                        id: jugador.id,
+                        nombre: jugador.nombre,
+                        dorsal: jugador.dorsal,
+                        posicion: jugador.posicion
+                    } : null
                 }
             }
         });
