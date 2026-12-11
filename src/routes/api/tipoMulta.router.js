@@ -15,6 +15,6 @@ router.post("/", tipoMultaApiController.crearTipoMulta);
 router.put("/:id", tipoMultaApiController.modificarTipoMulta);
 
 // ANULAR TIPO DE MULTA
-router.patch("/:id/anular", tipoMultaApiController.anularTipoMulta);
+router.patch("/:id/estado", tipoMultaApiController.cambiarEstadoTipoMulta);
 
 export default router;

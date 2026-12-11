@@ -4,6 +4,13 @@ import { TiposMultas } from "../models/index.js"
 // LISTAR TIPOS DE MULTAS
 const listarTiposMultas = async () => {
     return await TiposMultas.findAll({
+         attributes: [
+            "id",
+            "nombre",
+            "descripcion",
+            "importeBase",
+            "activa"
+        ],
         order: [["id", "ASC"]]
     });
 };
@@ -47,14 +54,14 @@ const modificarTipoMulta = async (id, datos) => {
     return tipoMulta;
 };
 
-// ANULAR TIPO DE MULTA
-const anularTipoMulta = async (id) => {
+// CAMBIAR ESTADO DEL TIPO DE MULTA
+const cambiarEstadoTipoMulta = async (id) => {
     const tipoMulta = await TiposMultas.findByPk(id);
 
     if (!tipoMulta) return null;
 
     return await tipoMulta.update({
-        activa: false
+        activa: !tipoMulta.activa
     });
 };
 
@@ -63,5 +70,5 @@ export default {
     buscarTipoMultaPorId,
     crearTipoMulta,
     modificarTipoMulta,
-    anularTipoMulta
+    cambiarEstadoTipoMulta
 }

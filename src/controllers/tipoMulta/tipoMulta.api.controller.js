@@ -189,9 +189,8 @@ const modificarTipoMulta = async (req, res) => {
         });
     }
 };
-
-// ANULAR TIPO DE MULTA
-const anularTipoMulta = async (req, res) => {
+// CAMBIAR ESTADO TIPO DE MULTA
+const cambiarEstadoTipoMulta = async (req, res) => {
     try {
         const { id } = req.params;
 
@@ -213,42 +212,39 @@ const anularTipoMulta = async (req, res) => {
             });
         }
 
-        // COMPROBAR SI YA ESTÁ ANULADO
-        if (!tipoMulta.activa) {
-            return res.status(409).json({
-                ok: false,
-                mensaje: "No se puede anular un tipo de multa ya anulado"
-            });
-        }
-
-        // ANULAR TIPO DE MULTA
-        const tipoMultaAnulado = await tipoMultaRepository.anularTipoMulta(id);
+        // CAMBIAR ESTADO
+        const tipoMultaActualizado =
+            await tipoMultaRepository.cambiarEstadoTipoMulta(id);
 
         // DATOS DEL USUARIO QUE REALIZA LA ACCIÓN
         const usuario = req.jugador;
 
+        const nuevoEstado = tipoMultaActualizado.activa
+            ? "activado"
+            : "desactivado";
+
         // REGISTRAR HISTORIAL
         await historialRepository.registrarHistorial({
-            accion: "TIPO MULTA ANULADO",
+            accion: `TIPO MULTA ${nuevoEstado.toUpperCase()}`,
             usuario: `${usuario.nombre} (Admin)`,
             usuarioAfectado: `${usuario.nombre} (Admin)`,
             entidad: "TIPO_MULTA",
             idEntidad: tipoMulta.id,
-            resumen: `${usuario.nombre} (Admin) ha anulado el tipo de multa ${tipoMulta.nombre}.`
+            resumen: `${usuario.nombre} (Admin) ha ${nuevoEstado} el tipo de multa ${tipoMulta.nombre}.`
         });
 
         return res.status(200).json({
             ok: true,
-            mensaje: "Tipo de multa anulado correctamente",
-            data: tipoMultaAnulado
+            mensaje: `Tipo de multa ${nuevoEstado} correctamente`,
+            data: tipoMultaActualizado
         });
 
     } catch (error) {
-        console.error("Error al anular tipo de multa:", error);
+        console.error("Error al cambiar el estado del tipo de multa:", error);
 
         return res.status(500).json({
             ok: false,
-            mensaje: "Error al anular el tipo de multa"
+            mensaje: "Error al cambiar el estado del tipo de multa"
         });
     }
 };
@@ -258,5 +254,5 @@ export default {
     buscarTipoMultaPorId,
     crearTipoMulta,
     modificarTipoMulta,
-    anularTipoMulta
+    cambiarEstadoTipoMulta
 }
