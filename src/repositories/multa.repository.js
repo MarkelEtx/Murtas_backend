@@ -1,4 +1,4 @@
-import { MultasJugador, TiposMultas, Jugador } from "../models/index.js"
+import { MultasJugador, TiposMultas, Jugador, Temporada } from "../models/index.js"
 
 // LISTAR TODAS LAS MULTAS
 const listarMultas = async () => {
@@ -19,8 +19,76 @@ const buscarMultaPorId = async (id) => {
             model: TiposMultas,
             as: "tipoMulta",
             attributes: ["nombre", "descripcion"]
+        },
+        {
+            model: Jugador,
+            as: "jugador",
+            attributes: ["nombre"]
         }],
     });
+};
+
+// LISTAR MIS MULTAS
+const listarMisMultas = async (idJugador) => {
+
+    // OBTENER LAS MULTAS DEL JUGADOR
+    const multas = await MultasJugador.findAll({
+        where: {
+            idJugador: idJugador
+        },
+        include: [
+            {
+                model: TiposMultas,
+                as: "tipoMulta"
+            },
+            {
+                model: Temporada,
+                as: "temporada"
+            }
+        ],
+        order: [["fechaMulta", "DESC"]]
+    });
+
+    // EXCLUIR LAS MULTAS ANULADAS
+    const multasActivas = multas.filter((multa) => multa.activa);
+
+    // OBTENER MULTAS PENDIENTES
+    const multasPendientes = multasActivas.filter(
+        (multa) => !multa.pagada
+    );
+
+    // OBTENER MULTAS PAGADAS
+    const multasPagadas = multasActivas.filter(
+        (multa) => multa.pagada
+    );
+
+    // CALCULAR EL IMPORTE DE LAS MULTAS PENDIENTES
+    const deudaPendiente = multasPendientes.reduce(
+        (total, multa) => total + Number(multa.importe),
+        0
+    );
+
+    // CALCULAR EL IMPORTE DE LAS MULTAS PAGADAS
+    const totalPagado = multasPagadas.reduce(
+        (total, multa) => total + Number(multa.importe),
+        0
+    );
+
+    // CALCULAR EL IMPORTE TOTAL
+    const importeTotal = deudaPendiente + totalPagado;
+
+    // DEVOLVER MULTAS Y RESUMEN
+    return {
+        resumen: {
+            totalMultas: multasActivas.length,
+            multasPendientes: multasPendientes.length,
+            multasPagadas: multasPagadas.length,
+            deudaPendiente: Number(deudaPendiente.toFixed(2)),
+            totalPagado: Number(totalPagado.toFixed(2)),
+            importeTotal: Number(importeTotal.toFixed(2))
+        },
+        multas
+    };
 };
 
 // CREAR MULTA
@@ -68,23 +136,10 @@ const modificarMulta = async (id, datos) => {
 
 // REGISTRAR PAGO DE MULTA
 const pagarMulta = async (id) => {
-    const multa = await MultasJugador.findByPk(id, {
-        include: [
-            {
-                model: Jugador,
-                as: "jugador",
-                attributes: ["nombre"]
-            }
-        ]
-    });
-
-    if (!multa) return null;
-
-    await multa.update({
-        pagada: true
-    });
-
-    return multa;
+    return await MultasJugador.update(
+        { pagada: true },
+        { where: { id: id } }
+    );
 };
 
 // ANULAR MULTA
@@ -123,6 +178,7 @@ const obtenerMultasFiltradas = async (filtros = {}) => {
 export default {
     listarMultas,
     buscarMultaPorId,
+    listarMisMultas,
     crearMulta,
     modificarMulta,
     pagarMulta,

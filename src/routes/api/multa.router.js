@@ -7,6 +7,9 @@ const router = Router();
 // GET: Listar todas las multas
 router.get("/", multaApiController.listarMultas);
 
+// GET: Consultar mis multas
+router.get("/mis-multas", multaApiController.listarMisMultas);
+
 // GET: FILTRAR TIPOS DE MULTAS
 router.get("/filtrar", multaApiController.obtenerMultasFiltradas);
 

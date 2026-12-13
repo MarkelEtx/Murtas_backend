@@ -24,6 +24,33 @@ const listarMultas = async (req, res) => {
     }
 };
 
+// LISTAR MIS MULTAS
+const listarMisMultas = async (req, res) => {
+    try {
+        // OBTENER EL ID DEL JUGADOR AUTENTICADO
+        const idJugador = req.jugador.id;
+
+        // BUSCAR ÚNICAMENTE LAS MULTAS DE ESE JUGADOR
+        const resultado = await multaRepository.listarMisMultas(idJugador);
+
+        return res.status(200).json({
+            ok: true,
+            data: {
+                resumen: resultado.resumen,
+                multas: resultado.multas
+            }
+        });
+
+    } catch (error) {
+        console.error("Error al listar mis multas:", error);
+
+        return res.status(500).json({
+            ok: false,
+            mensaje: "Error al obtener tus multas"
+        });
+    }
+};
+
 // BUSCAR MULTA POR ID
 const buscarMultaPorId = async (req, res) => {
     try {
@@ -230,12 +257,21 @@ const pagarMulta = async (req, res) => {
             });
         }
 
-        const multa = await multaRepository.pagarMulta(id);
+        // BUSCAR MULTA
+        const multa = await multaRepository.buscarMultaPorId(id);
 
         if (!multa) {
             return res.status(404).json({
                 ok: false,
                 mensaje: "Multa no encontrada"
+            });
+        }
+
+        // COMPROBAR SI LA MULTA PERTENECE AL JUGADOR
+        if (multa.idJugador !== req.jugador.id) {
+            return res.status(403).json({
+                ok: false,
+                mensaje: "No tienes permiso para pagar esta multa"
             });
         }
 
@@ -245,6 +281,17 @@ const pagarMulta = async (req, res) => {
                 mensaje: "No se puede pagar una multa anulada"
             });
         }
+
+        // COMPROBAR SI YA ESTÁ PAGADA
+        if (multa.pagada) {
+            return res.status(409).json({
+                ok: false,
+                mensaje: "Esta multa ya está pagada"
+            });
+        }
+         // REGISTRAR PAGO
+        await multaRepository.pagarMulta(id);
+
         // OBTENER NOMBRE DEL JUGADOR
         const nombreJugador = multa.jugador.nombre;
 
@@ -263,8 +310,7 @@ const pagarMulta = async (req, res) => {
 
         return res.status(200).json({
             ok: true,
-            mensaje: "Pago registrado correctamente",
-            data: multa
+            mensaje: "Pago registrado correctamente"
         });
 
     } catch (error) {
@@ -402,6 +448,7 @@ const obtenerMultasFiltradas = async (req, res) => {
 
 export default {
     listarMultas,
+    listarMisMultas,
     buscarMultaPorId,
     crearMulta,
     modificarMulta,
