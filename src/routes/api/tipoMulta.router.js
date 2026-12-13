@@ -9,7 +9,7 @@ router.get("/", tipoMultaApiController.listarTiposMultas);
 router.get("/:id", tipoMultaApiController.buscarTipoMultaPorId);
 
 // CREAR TIPO DE MULTA
-router.post("/", tipoMultaApiController.crearTipoMulta);
+router.post("/crear", tipoMultaApiController.crearTipoMulta);
 
 // MODIFICAR TIPO DE MULTA
 router.put("/:id", tipoMultaApiController.modificarTipoMulta);

@@ -163,7 +163,8 @@ const login = async (req, res) => {
                         id: jugador.id,
                         nombre: jugador.nombre,
                         dorsal: jugador.dorsal,
-                        posicion: jugador.posicion
+                        posicion: jugador.posicion,
+                        capitan:jugador.capitan
                     } : null
                 }
             }
@@ -222,7 +223,8 @@ const me = async (req, res) => {
                     id: jugador.id,
                     nombre: jugador.nombre,
                     dorsal: jugador.dorsal,
-                    posicion: jugador.posicion
+                    posicion: jugador.posicion,
+                    capitan: jugador.capitan
                 } : null
             }
         });

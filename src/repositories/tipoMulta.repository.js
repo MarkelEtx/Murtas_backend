@@ -4,7 +4,7 @@ import { TiposMultas } from "../models/index.js"
 // LISTAR TIPOS DE MULTAS
 const listarTiposMultas = async () => {
     return await TiposMultas.findAll({
-         attributes: [
+        attributes: [
             "id",
             "nombre",
             "descripcion",
@@ -29,8 +29,10 @@ const crearTipoMulta = async (datos) => {
     });
 };
 
+
 // MODIFICAR TIPO DE MULTA
 const modificarTipoMulta = async (id, datos) => {
+
     const tipoMulta = await TiposMultas.findByPk(id);
 
     if (!tipoMulta) return null;
@@ -41,6 +43,8 @@ const modificarTipoMulta = async (id, datos) => {
         "importeBase"
     ];
 
+    // FILTRAR LOS DATOS RECIBIDOS PARA EVITAR
+    // MODIFICACIONES DE CAMPOS NO PERMITIDOS
     const datosActualizados = {};
 
     camposPermitidos.forEach(campo => {
@@ -49,7 +53,10 @@ const modificarTipoMulta = async (id, datos) => {
         }
     });
 
-    await tipoMulta.update(datosActualizados);
+    // ACTUALIZAR EL REGISTRO SI HAY DATOS QUE MODIFICAR
+    if (Object.keys(datosActualizados).length > 0) {
+        await tipoMulta.update(datosActualizados);
+    }
 
     return tipoMulta;
 };
