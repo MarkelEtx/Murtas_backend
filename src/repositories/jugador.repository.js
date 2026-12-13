@@ -97,7 +97,9 @@ const obtenerJugadoresDisponibles = async () => {
             "id",
             "nombre",
             "dorsal",
-            "posicion"
+            "posicion",
+            "capitan",
+            "activo"
         ],
         order: [["nombre", "ASC"]]
     });
