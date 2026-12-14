@@ -26,11 +26,28 @@ const obtenerResumen = async () => {
         multas.map((multa) => multa.idJugador)
     ).size;
 
+    const totalMultas = multas.length;
+
+    const porcentajePagadas = totalMultas > 0
+        ? (multasPagadas.length / totalMultas) * 100
+        : 0;
+
+    const porcentajePendientes = totalMultas > 0
+        ? (multasPendientes.length / totalMultas) * 100
+        : 0;
+
     return {
         deudaPendiente: Number(deudaPendiente.toFixed(2)),
         totalRecaudado: Number(totalRecaudado.toFixed(2)),
         importeTotal: Number((deudaPendiente + totalRecaudado).toFixed(2)),
-        jugadoresSancionados
+        jugadoresSancionados,
+        estadisticasMultas: {
+            totalMultas,
+            multasPagadas: multasPagadas.length,
+            multasPendientes: multasPendientes.length,
+            porcentajePagadas: Number(porcentajePagadas.toFixed(2)),
+            porcentajePendientes: Number(porcentajePendientes.toFixed(2))
+        }
     };
 };
 
@@ -78,7 +95,45 @@ const obtenerRankingDeuda = async () => {
         .slice(0, 5);
 };
 
+// OBTENER RANKING DE JUGADORES CON MÁS MULTAS
+const obtenerRankingMultas = async () => {
+    const multas = await MultasJugador.findAll({
+        where: {
+            activa: true
+        },
+        include: [
+            {
+                model: Jugador,
+                as: "jugador",
+                attributes: ["id", "nombre", "apodo"]
+            }
+        ]
+    });
+
+    const jugadores = {};
+
+    multas.forEach((multa) => {
+        const idJugador = multa.idJugador;
+
+        if (!jugadores[idJugador]) {
+            jugadores[idJugador] = {
+                idJugador,
+                nombre: multa.jugador.nombre,
+                apodo: multa.jugador.apodo,
+                totalMultas: 0
+            };
+        }
+
+        jugadores[idJugador].totalMultas++;
+    });
+
+    return Object.values(jugadores)
+        .sort((a, b) => b.totalMultas - a.totalMultas)
+        .slice(0, 5);
+};
+
 export default {
     obtenerResumen,
-    obtenerRankingDeuda
+    obtenerRankingDeuda,
+    obtenerRankingMultas
 }

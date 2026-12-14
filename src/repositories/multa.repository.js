@@ -171,7 +171,23 @@ const obtenerMultasFiltradas = async (filtros = {}) => {
     }
 
     return await MultasJugador.findAll({
-        where: where
+        where,
+        include: [
+            {
+                model: Jugador,
+                as: "jugador",
+                attributes: ["id", "nombre", "apodo", "dorsal"]
+            },
+            {
+                model: TiposMultas,
+                as: "tipoMulta"
+            },
+            {
+                model: Temporada,
+                as: "temporada"
+            }
+        ],
+        order: [["fechaMulta", "DESC"]]
     });
 }
 

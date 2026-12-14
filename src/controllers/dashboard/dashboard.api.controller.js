@@ -5,12 +5,14 @@ const obtenerDashboard = async (req, res) => {
     try {
         const dashboard = await dashboardRepository.obtenerResumen();
         const rankingDeuda = await dashboardRepository.obtenerRankingDeuda();
+        const rankingMultas = await dashboardRepository.obtenerRankingMultas();
 
         return res.status(200).json({
             ok: true,
             data: {
                 dashboard: dashboard,
-                rankingDeuda: rankingDeuda
+                rankingDeuda: rankingDeuda,
+                rankingMultas: rankingMultas
             }
         });
 
