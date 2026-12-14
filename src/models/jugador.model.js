@@ -46,7 +46,11 @@ const Jugador = connection.define('Jugador', {
         type: DataTypes.BOOLEAN,
         allowNull: true,
         defaultValue: true
-    }
+    },
+    apodo: {
+        type: DataTypes.STRING(50),
+        allowNull: true
+    },
 }, {
     tableName: 'jugador',
     schema: 'public',

@@ -50,7 +50,8 @@ const modificarJugador = async (id, datos) => {
         "capitan",
         "posicion",
         "dorsal",
-        "fechaAlta"
+        "fechaAlta",
+        "apodo"
     ];
 
     const datosActualizados = {};

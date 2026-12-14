@@ -3,6 +3,7 @@ import jugadorRouter from "./jugador.router.js";
 import multaRouter from "./multa.router.js";
 import tipoMultaRouter from "./tipoMulta.router.js";
 import historialRouter from "./historial.router.js";
+import dashboardRouter from "./dashboard.router.js";
 import authRouter from "./auth.router.js";
 import isAuthenticated from "../../middlewares/isAuthenticated.middleware.js";
 import isJugador from "../../middlewares/isJugador.middleware.js";
@@ -14,6 +15,7 @@ router.use("/jugadores", isAuthenticated, jugadorRouter); //historial crear juga
 router.use("/multas", isAuthenticated, isJugador, multaRouter);//historial crear anular pagar  modificar
 router.use("/tiposMultas", isAuthenticated, isJugador, isAdmin, tipoMultaRouter); //historial crear anular  modificar
 router.use("/historial", isAuthenticated, isJugador, isAdmin, historialRouter);
+router.use("/dashboard", isAuthenticated, isJugador, isAdmin, dashboardRouter);
 router.use("/auth", authRouter); //historial login, crear
 
 export default router;
