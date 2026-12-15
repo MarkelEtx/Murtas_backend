@@ -61,26 +61,30 @@ const buscarJugadorPorId = async (req, res) => {
 
 const crearJugador = async (req, res) => {
     try {
-        const { id_persona, nombre, capitan, posicion, dorsal, fechaAlta } = req.body;
+        const { idPersona, nombre, capitan, posicion, dorsal, fechaAlta } = req.body;
 
         if (
-            !nombre ||
-            posicion === undefined ||
-            dorsal === undefined
+            typeof nombre !== "string" ||
+            !nombre.trim() ||
+            !Number.isInteger(Number(posicion)) ||
+            Number(posicion) <= 0 ||
+            !Number.isInteger(Number(dorsal)) ||
+            Number(dorsal) <= 0
         ) {
             return res.status(400).json({
                 ok: false,
-                message: "Nombre, posición y dorsal son obligatorios"
+                message: "Nombre, posición y dorsal son obligatorios y tinene que ser validos"
             });
         }
 
         const jugador = await jugadorRepository.crearJugador({
-            id_persona,
+            idPersona,
             nombre,
             capitan,
             posicion,
             dorsal,
-            fechaAlta
+            fechaAlta,
+            apodo
         });
 
         // OBTENER USUARIO QUE REALIZA LA ACCIÓN

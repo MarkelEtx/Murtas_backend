@@ -14,13 +14,14 @@ const buscarJugadorPorId = async (id) => {
 // CREAR JUGADOR
 const crearJugador = async (datos) => {
     return await Jugador.create({
-        id_persona: datos.id_persona || null,
+        idPersona: datos.idPersona || null,
         nombre: datos.nombre,
         capitan: datos.capitan ?? false,
         posicion: datos.posicion,
         dorsal: datos.dorsal,
         fechaAlta: datos.fechaAlta || null,
-        activo: true
+        activo: true,
+        apodo: datos.apodo || null
     });
 };
 
